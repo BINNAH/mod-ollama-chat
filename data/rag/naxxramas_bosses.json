@@ -1,0 +1,107 @@
+[
+  {
+    "id": "naxx_anubrekhan",
+    "title": "Anub'Rekhan",
+    "content": "Anub'Rekhan is the first boss of the Arachnid Quarter. He summons crypt guards adds and casts Locust Swarm every 80-90 seconds — when Locust Swarm hits, the active tank can't be near, so the offtank kites the boss in a circle around the room while everyone else stays inside the pillars. DPS the adds first, then the boss. Healers heavy on the kiting tank.",
+    "keywords": ["anub", "anub'rekhan", "anubrekhan", "arachnid", "first boss naxx", "crypt guards", "locust swarm", "spider boss"],
+    "tags": ["naxxramas", "boss", "arachnid", "tank-and-spank-with-kite"]
+  },
+  {
+    "id": "naxx_faerlina",
+    "title": "Grand Widow Faerlina",
+    "content": "Grand Widow Faerlina has 4 worshippers nearby — mind-control one of them mid-fight to break her enrage. Without the MC interrupt she enrages every 60 seconds (huge damage spike). DPS the worshippers down first, save one alive for the MC. Tanks face her away from the raid (poison bolt frontal cone), and healers blast through the enrage windows.",
+    "keywords": ["faerlina", "grand widow", "widow", "worshipper", "worshippers", "mind control", "poison bolt", "naxx enrage"],
+    "tags": ["naxxramas", "boss", "arachnid", "mc-mechanic"]
+  },
+  {
+    "id": "naxx_maexxna",
+    "title": "Maexxna",
+    "content": "Maexxna webs a random raider into the wall every 40 seconds — DPS frees them fast or they die. She also enrages at 30% HP for the last push. Watch out for the web-wrap from minions during the spider-add phase at 90 seconds. Healers spread, tank has it positioned away from the wall webs.",
+    "keywords": ["maexxna", "maex", "web wrap", "web", "spider boss", "naxx arachnid", "frostweave net"],
+    "tags": ["naxxramas", "boss", "arachnid", "dispel-and-free"]
+  },
+  {
+    "id": "naxx_noth",
+    "title": "Noth the Plaguebringer",
+    "content": "Noth phases between the room and his balcony every 90 seconds. On the ground he summons skeleton adds — tanks pick them up, DPS them fast. When he teleports to the balcony he rains Blink + Curse on the raid; cleanse the curse, dodge the Wrath orbs. Phases get longer each time so DPS hard early.",
+    "keywords": ["noth", "plaguebringer", "naxx plague", "blink", "wrath", "skeleton adds", "curse"],
+    "tags": ["naxxramas", "boss", "plague", "phase-transition"]
+  },
+  {
+    "id": "naxx_heigan",
+    "title": "Heigan the Unclean",
+    "content": "Heigan is the dance fight. Floor erupts in slime in a rotating pattern — everyone runs through the safe quadrant clockwise, timed to the eruption rhythm. He also teleports to the platform mid-fight; keep DPSing the eruption-zone adds. Don't stop moving and don't bunch up. Healers position to see the whole room.",
+    "keywords": ["heigan", "dance", "eruption", "safety dance", "plague quarter", "naxx dance fight"],
+    "tags": ["naxxramas", "boss", "plague", "dance-mechanic"]
+  },
+  {
+    "id": "naxx_loatheb",
+    "title": "Loatheb",
+    "content": "Loatheb shuts down healing — Necrotic Aura prevents heals for 17 seconds out of every 20. Healers ONLY heal in the 3-second windows. Spores spawn periodically; raid grabs the spore buff for a stacking crit. It's a 6-minute DPS race against a constant enrage timer. Massive healer cooldown checks; rotate Pain Suppression / Guardian Spirit / Divine Sacrifice.",
+    "keywords": ["loatheb", "necrotic aura", "no healing", "spore", "healing windows", "naxx plague boss"],
+    "tags": ["naxxramas", "boss", "plague", "dps-race", "healer-cooldown"]
+  },
+  {
+    "id": "naxx_razuvious",
+    "title": "Instructor Razuvious",
+    "content": "Razuvious hits like a truck — players DON'T tank him. Two Death Knight Understudies in the room get mind-controlled (priests use the orbs) and tank him via Bone Barrier. Rotate MCs, refresh Bone Barrier on cooldown, swap when shields drop. Pure tank-and-spank from the raid's perspective once the MC dance is going.",
+    "keywords": ["razuvious", "instructor", "understudy", "mind control", "death knight understudy", "bone barrier", "naxx military"],
+    "tags": ["naxxramas", "boss", "military", "mc-tank"]
+  },
+  {
+    "id": "naxx_gothik",
+    "title": "Gothik the Harvester",
+    "content": "Gothik splits the raid in two — half goes live side, half dead side. Adds spawn on the live side and teleport to the dead side as ghosts. Kill living adds fast on the live side, kill ghost adds on dead side. After 4:30 the wall drops and Gothik engages — bring the two raids together and burn him. Communicate which side needs help.",
+    "keywords": ["gothik", "harvester", "live side", "dead side", "ghost adds", "naxx military", "wall drops"],
+    "tags": ["naxxramas", "boss", "military", "split-raid"]
+  },
+  {
+    "id": "naxx_fourhorsemen",
+    "title": "Four Horsemen",
+    "content": "Four Horsemen needs 4 tanks AND 4 healers minimum — each Horseman in their corner. Tanks swap on Mark stacks (debuff that ramps up damage); the tank with 2 marks leaves the corner, the second tank rotates in. Two melee corners (Baron, Thane) and two ranged corners (Sir Zeliek, Lady Blaumeux). Coordinate the swap timing, healers swap with their tank.",
+    "keywords": ["four horsemen", "horsemen", "baron rivendare", "thane korthazz", "lady blaumeux", "sir zeliek", "mark of", "tank swap", "naxx military"],
+    "tags": ["naxxramas", "boss", "military", "tank-swap", "4-tank"]
+  },
+  {
+    "id": "naxx_patchwerk",
+    "title": "Patchwerk",
+    "content": "Patchwerk is a pure DPS race with NO movement. Hateful Strike alternates between the top 2 threat targets — that's the offtank, not the maintank. 2 tanks required, healers split: MT healer + OT healer. Soft enrage at 6 minutes; if he's not dead, raid wipes. Pump DPS the whole fight, tanks save Shield Wall / Last Stand for the end.",
+    "keywords": ["patchwerk", "patch", "hateful strike", "dps race", "enrage", "abomination boss", "first construct boss", "naxx dps check"],
+    "tags": ["naxxramas", "boss", "construct", "dps-race", "tank-and-spank"]
+  },
+  {
+    "id": "naxx_grobbulus",
+    "title": "Grobbulus",
+    "content": "Grobbulus drops poison clouds where he stands — tank kites him in a wide spiral around the room so the clouds don't trap the raid. Random raider gets Mutating Injection: run AWAY from everyone for 10 seconds, it explodes and spawns an add. Adds get tanked separately. Raid stays clustered behind the boss away from clouds.",
+    "keywords": ["grobbulus", "mutating injection", "poison cloud", "slime", "naxx construct", "kite boss"],
+    "tags": ["naxxramas", "boss", "construct", "kite-mechanic", "debuff-spread"]
+  },
+  {
+    "id": "naxx_gluth",
+    "title": "Gluth",
+    "content": "Gluth eats zombies that swarm in — they need to be slowed / kited / picked up by the offtank away from him. Every 90 seconds he Decimates the raid (drops everyone to 5%), then immediately eats zombies to heal back up. Healers blast everyone to full IMMEDIATELY after Decimate or zombies will reach players. DPS the boss when no zombies up, switch when they come in.",
+    "keywords": ["gluth", "zombies", "zombie chow", "decimate", "naxx construct", "dog boss"],
+    "tags": ["naxxramas", "boss", "construct", "add-management", "raid-damage-spike"]
+  },
+  {
+    "id": "naxx_thaddius",
+    "title": "Thaddius",
+    "content": "Thaddius has a 2-add phase first (Stalagg + Feugen) — kill them within 5 seconds of each other or they reset. Tanks swap them across the room. After both die, jump to Thaddius's platform. Polarity shift: + and - charges, same charges stack near each other for damage buff, opposite charges kill you. Move FAST when polarity flips. DPS race after that.",
+    "keywords": ["thaddius", "stalagg", "feugen", "polarity shift", "positive charge", "negative charge", "naxx construct", "tesla coil"],
+    "tags": ["naxxramas", "boss", "construct", "polarity", "two-phase"]
+  },
+  {
+    "id": "naxx_sapphiron",
+    "title": "Sapphiron",
+    "content": "Sapphiron is the dragon fight before KT. Flight phase every 45 seconds — everyone hides behind ice blocks (frozen players) to dodge Frost Breath. Ice bombs target random players; run away from the raid before they drop. Ground phase is tank-and-spank with Frost Aura ticking on the whole raid. Frost resist gear helps; consumables matter.",
+    "keywords": ["sapphiron", "frost dragon", "ice block", "frost breath", "ice bomb", "frost wyrm", "naxx dragon"],
+    "tags": ["naxxramas", "boss", "frostwyrm", "dragon", "frost-resist"]
+  },
+  {
+    "id": "naxx_kelthuzad",
+    "title": "Kel'Thuzad",
+    "content": "Kel'Thuzad is the final Naxx boss. Phase 1: adds spawn for 3-4 minutes, AoE them down (mage/lock paradise). Phase 2 at boss engage: Frost Bolt that needs interrupting (kick it!), Mana Detonation (don't stand near other casters), Frost Blast iceblock (DPS the frozen target out), Shadow Fissure (move out of the void zone). At 45% adds re-spawn — kill them while continuing to DPS KT.",
+    "keywords": ["kel'thuzad", "kelthuzad", "kt", "final boss naxx", "frost blast", "frostbolt interrupt", "mana detonation", "shadow fissure", "naxx end boss", "lich"],
+    "tags": ["naxxramas", "boss", "frostwyrm", "final-boss", "interrupt-check"]
+  }
+]

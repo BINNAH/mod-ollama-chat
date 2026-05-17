@@ -2,6 +2,7 @@
 #include "mod-ollama-chat_config.h"
 #include "mod-ollama-chat_handler.h"
 #include "mod-ollama-chat_sentiment.h"
+#include "mod-ollama-chat_rag.h"
 #include "Log.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
@@ -31,6 +32,42 @@
 #include "QuestDef.h"
 
 OllamaBotRandomChatter::OllamaBotRandomChatter() : WorldScript("OllamaBotRandomChatter") {}
+
+// If the bot is in combat with a creature whose name matches a RAG entry tagged
+// "boss", return a prompt-suffix that gives the LLM mechanics + a nudge to shout
+// a mid-fight strat callout. Empty string if not engaged with a known boss.
+static std::string BuildBossCombatContext(Player* bot)
+{
+    if (!g_EnableRAG || !g_RAGSystem || !bot || !bot->IsInCombat())
+        return "";
+    Unit* victim = bot->GetVictim();
+    if (!victim)
+        return "";
+    std::string victimName = victim->GetName();
+    if (victimName.empty())
+        return "";
+    auto results = g_RAGSystem->RetrieveRelevantInfo(victimName, 5, 0.3f);
+    const RAGEntry* bossEntry = nullptr;
+    for (const auto& r : results)
+    {
+        if (!r.entry) continue;
+        for (const auto& tag : r.entry->tags)
+        {
+            if (tag == "boss") { bossEntry = r.entry; break; }
+        }
+        if (bossEntry) break;
+    }
+    if (!bossEntry)
+        return "";
+    return fmt::format(
+        "\n\nLIVE BOSS CONTEXT: You're currently fighting {} ({}). "
+        "Mechanics: {}\n\n"
+        "If it fits the moment, ignore the other chatter prompt and instead shout a quick strat or warning "
+        "(e.g. 'tanks pop CDs!', 'spread for charges!', 'adds incoming!'). "
+        "Keep it short — mid-fight shouts are punchy.",
+        victimName, bossEntry->title, bossEntry->content
+    );
+}
 
 std::unordered_map<uint64_t, time_t> nextRandomChatTime;
 
@@ -607,6 +644,12 @@ void OllamaBotRandomChatter::HandleRandomChatter()
                     uint32_t qIdx = urand(0, g_RandomChatterQuestionVariations.size() - 1);
                     prompt += " " + g_RandomChatterQuestionVariations[qIdx];
                 }
+
+                // If the bot is mid-fight with a recognized boss, inject the boss
+                // mechanics into the prompt so the LLM produces real strat callouts.
+                std::string bossCtx = BuildBossCombatContext(bot);
+                if (!bossCtx.empty())
+                    prompt += bossCtx;
 
                 return prompt;
 

@@ -43,94 +43,54 @@ std::string QueryOllamaAPI(const std::string& prompt)
     // Sanitize the prompt to ensure it's valid UTF-8 before creating JSON
     std::string sanitizedPrompt = SanitizeUTF8(prompt);
 
+    // Build OpenAI-compatible /v1/chat/completions request.
+    // Talks directly to llama.cpp's llama-server (bypassing Ollama).
+    nlohmann::json messages = nlohmann::json::array();
+    if (!g_OllamaSystemPrompt.empty())
+    {
+        messages.push_back({{"role", "system"}, {"content", SanitizeUTF8(g_OllamaSystemPrompt)}});
+    }
+    messages.push_back({{"role", "user"}, {"content", sanitizedPrompt}});
+
     nlohmann::json requestData = {
-        {"model",  model},
-        {"prompt", sanitizedPrompt},
-        {"stream", false}
+        {"model",    model},
+        {"messages", messages},
+        {"stream",   false}
     };
 
-    // Create options object for model parameters
-    nlohmann::json options;
-    bool hasOptions = false;
-
-    // Only include if set (do not send defaults if user did not set them)
-    if (g_OllamaNumPredict > 0) {
-        options["num_predict"] = g_OllamaNumPredict;
-        hasOptions = true;
-    }
-    if (g_OllamaTemperature != 0.8f) {
-        options["temperature"] = g_OllamaTemperature;
-        hasOptions = true;
-    }
-    if (g_OllamaTopP != 0.95f) {
-        options["top_p"] = g_OllamaTopP;
-        hasOptions = true;
-    }
-    if (g_OllamaRepeatPenalty != 1.1f) {
-        options["repeat_penalty"] = g_OllamaRepeatPenalty;
-        hasOptions = true;
-    }
-    if (g_OllamaNumCtx > 0) {
-        options["num_ctx"] = g_OllamaNumCtx;
-        hasOptions = true;
-    }
-    if (g_OllamaNumThreads > 0) {
-        options["num_thread"] = g_OllamaNumThreads;
-        hasOptions = true;
-        if(g_DebugEnabled) {
-            //LOG_INFO("server.loading", "[Ollama Chat] Setting num_thread to: {}", g_OllamaNumThreads);
-        }
-    } else if(g_DebugEnabled) {
-        //LOG_INFO("server.loading", "[Ollama Chat] g_OllamaNumThreads is: {} (not sending num_thread)", g_OllamaNumThreads);
-    }
-    if (!g_OllamaSeed.empty()) {
-        try {
-            int seedValue = std::stoi(g_OllamaSeed);
-            options["seed"] = seedValue; 
-            hasOptions = true;
-        } catch (const std::exception& e) {
-            if(g_DebugEnabled) {
+    if (g_OllamaNumPredict > 0)             requestData["max_tokens"]     = g_OllamaNumPredict;
+    if (g_OllamaTemperature   != 0.8f)      requestData["temperature"]    = g_OllamaTemperature;
+    if (g_OllamaTopP          != 0.95f)     requestData["top_p"]          = g_OllamaTopP;
+    if (g_OllamaRepeatPenalty != 1.1f)      requestData["repeat_penalty"] = g_OllamaRepeatPenalty;  // llama.cpp extension
+    if (!g_OllamaSeed.empty())
+    {
+        try { requestData["seed"] = std::stoi(g_OllamaSeed); }
+        catch (const std::exception&) {
+            if (g_DebugEnabled)
                 LOG_INFO("server.loading", "[Ollama Chat] Invalid seed value: {}", g_OllamaSeed);
-            }
         }
     }
 
-    // Add options object if any options were set
-    if (hasOptions) {
-        requestData["options"] = options;
-    }
-
-    // Root-level parameters (these stay at root level)
-    if (!g_OllamaStop.empty()) {
-        // If comma-separated, convert to array
+    if (!g_OllamaStop.empty())
+    {
         std::vector<std::string> stopSeqs;
         std::stringstream ss(g_OllamaStop);
         std::string item;
-        while (std::getline(ss, item, ',')) {
-            // trim whitespace
+        while (std::getline(ss, item, ','))
+        {
             size_t start = item.find_first_not_of(" \t");
-            size_t end = item.find_last_not_of(" \t");
+            size_t end   = item.find_last_not_of(" \t");
             if (start != std::string::npos && end != std::string::npos)
                 stopSeqs.push_back(item.substr(start, end - start + 1));
         }
-        if (!stopSeqs.empty())
-            requestData["stop"] = stopSeqs;
-    }
-    if (!g_OllamaSystemPrompt.empty())
-    {
-        // Sanitize system prompt as well
-        requestData["system"] = SanitizeUTF8(g_OllamaSystemPrompt);
+        if (!stopSeqs.empty()) requestData["stop"] = stopSeqs;
     }
 
-    if (g_ThinkModeEnableForModule)
-    {
-        if(g_DebugEnabled)
-        {
-            LOG_INFO("server.loading", "[Ollama Chat] LLM set to Think mode.");
-        }
-        requestData["think"] = true;
-        requestData["hidethinking"] = true;
-    }
+    // Qwen3/OmniCoder/DeepSeek-R1 thinking control via llama.cpp's chat-template kwargs.
+    // When ThinkMode is off we explicitly disable thinking so the visible content isn't empty.
+    requestData["chat_template_kwargs"] = {{"enable_thinking", g_ThinkModeEnableForModule ? true : false}};
+    if (g_ThinkModeEnableForModule && g_DebugEnabled)
+        LOG_INFO("server.loading", "[Ollama Chat] LLM set to Think mode.");
 
     std::string requestDataStr = requestData.dump();
 
@@ -139,7 +99,7 @@ std::string QueryOllamaAPI(const std::string& prompt)
 
     if (responseBuffer.empty())
     {
-        LOG_ERROR("server.loading", "[OllamaChat] ERROR: Failed to reach Ollama API at {}. Check URL configuration and network connectivity.", url);
+        LOG_ERROR("server.loading", "[OllamaChat] ERROR: Failed to reach LLM API at {}. Check URL configuration and network connectivity.", url);
         if(g_DebugEnabled)
         {
             LOG_INFO("server.loading", "[OllamaChat] Debug: Empty response buffer from HTTP client. Model: {}", model);
@@ -147,22 +107,28 @@ std::string QueryOllamaAPI(const std::string& prompt)
         return "";
     }
 
-    std::stringstream ss(responseBuffer);
-    std::string line;
-    std::ostringstream extractedResponse;
-
+    std::string botReply;
     try
     {
-        while (std::getline(ss, line))
+        nlohmann::json jsonResponse = nlohmann::json::parse(responseBuffer);
+
+        if (jsonResponse.contains("error"))
         {
-            if (line.empty() || std::all_of(line.begin(), line.end(), isspace))
-                continue;
+            std::string errMsg = jsonResponse["error"].is_string()
+                ? jsonResponse["error"].get<std::string>()
+                : jsonResponse["error"].dump();
+            LOG_ERROR("server.loading", "[OllamaChat] API returned error: {}", errMsg);
+            return "";
+        }
 
-            nlohmann::json jsonResponse = nlohmann::json::parse(line);
-
-            if (jsonResponse.contains("response") && !jsonResponse["response"].get<std::string>().empty())
+        if (jsonResponse.contains("choices") && jsonResponse["choices"].is_array()
+            && !jsonResponse["choices"].empty())
+        {
+            const auto& choice = jsonResponse["choices"][0];
+            if (choice.contains("message") && choice["message"].contains("content")
+                && choice["message"]["content"].is_string())
             {
-                extractedResponse << jsonResponse["response"].get<std::string>();
+                botReply = choice["message"]["content"].get<std::string>();
             }
         }
     }
@@ -175,8 +141,6 @@ std::string QueryOllamaAPI(const std::string& prompt)
         }
         return "";
     }
-
-    std::string botReply = extractedResponse.str();
 
     botReply = ExtractTextBetweenDoubleQuotes(botReply);
 

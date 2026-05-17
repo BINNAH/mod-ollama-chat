@@ -843,6 +843,18 @@ void PlayerBotChatHandler::ProcessChat(Player* player, uint32_t /*type*/, uint32
     };
 
     std::string trimmedMsg = rtrim(msg);
+
+    // Skip any playerbot @-mention targeting commands (@tank, @dps, @healer, etc.).
+    // startsWithWord requires a word boundary after the prefix, so a bare '@' in the
+    // BlacklistCommands list won't catch @tank — handle it here regardless of boundary.
+    if (!trimmedMsg.empty() && trimmedMsg[0] == '@')
+    {
+        if (g_DebugEnabled)
+            LOG_INFO("server.loading",
+                     "[Ollama Chat] Message starts with '@' (playerbot targeting command). Skipping bot responses.");
+        return;
+    }
+
     for (const std::string& blacklist : g_BlacklistCommands)
     {
         if (startsWithWord(trimmedMsg, blacklist))
