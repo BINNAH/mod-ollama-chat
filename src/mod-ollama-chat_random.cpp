@@ -5,6 +5,7 @@
 #include "mod-ollama-chat_rag.h"
 #include "Log.h"
 #include "Player.h"
+#include "SpellHistory.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotMgr.h"
 #include "ObjectAccessor.h"
@@ -263,7 +264,7 @@ void OllamaBotRandomChatter::HandleRandomChatter()
                         continue;
                     if (spellInfo->SpellFamilyName == SPELLFAMILY_GENERIC)
                         continue;
-                    if (bot->HasSpellCooldown(spellId))
+                    if (bot->GetSpellHistory()->HasCooldown(spellId))
                         continue;
 
                     std::string effectText;

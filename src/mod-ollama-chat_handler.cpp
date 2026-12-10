@@ -1,6 +1,7 @@
 ﻿#include "Log.h"
 #include "Language.h"
 #include "Player.h"
+#include "SpellHistory.h"
 #include "Chat.h"
 #include "Channel.h"
 #include "PlayerbotAI.h"
@@ -512,7 +513,7 @@ std::string ChatHandler_GetBotSpellInfo(Player* bot)
             continue;
         if (spellInfo->SpellFamilyName == SPELLFAMILY_GENERIC)
             continue;
-        if (bot->HasSpellCooldown(spellId))
+        if (bot->GetSpellHistory()->HasCooldown(spellId))
             continue;
         
         const char* name = spellInfo->SpellName[0];
@@ -1004,7 +1005,7 @@ void PlayerBotChatHandler::ProcessChat(Player* player, uint32_t /*type*/, uint32
             // For global channels like World, no zone restriction
             
             // CHANNEL MEMBERSHIP CHECK: Bot must actually be in the channel
-            if (!candidate->IsInChannel(channel))
+            if (!channel->IsOn(candidate->GetGUID()))
             {
                 if(g_DebugEnabled)
                 {
@@ -1027,7 +1028,7 @@ void PlayerBotChatHandler::ProcessChat(Player* player, uint32_t /*type*/, uint32
             }
             
             // CHANNEL MEMBERSHIP CHECK: Verify bot is actually in the channel
-            if (!candidate->IsInChannel(channel))
+            if (!channel->IsOn(candidate->GetGUID()))
             {
                 if(g_DebugEnabled)
                 {
@@ -1041,7 +1042,7 @@ void PlayerBotChatHandler::ProcessChat(Player* player, uint32_t /*type*/, uint32
             for (auto const& playerItr : allPlayers)
             {
                 Player* potentialRealPlayer = playerItr.second;
-                if (potentialRealPlayer && potentialRealPlayer->IsInChannel(channel))
+                if (potentialRealPlayer && channel->IsOn(potentialRealPlayer->GetGUID()))
                 {
                     PlayerbotAI* realPlayerAI = PlayerbotsMgr::instance().GetPlayerbotAI(potentialRealPlayer);
                     if (!realPlayerAI || !realPlayerAI->IsBotAI())
@@ -1504,7 +1505,7 @@ void PlayerBotChatHandler::ProcessChat(Player* player, uint32_t /*type*/, uint32
                                         botPtr->GetName(), channelName, targetChannel->GetChannelId());
                             }
                             
-                            if (botPtr->IsInChannel(targetChannel))
+                            if (targetChannel->IsOn(botPtr->GetGUID()))
                             {
                                 if(g_DebugEnabled)
                                 {
